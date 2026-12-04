@@ -34,6 +34,22 @@ QuantumGate sits between the cameras and the internet. Cameras stay on the LAN a
 Viewers connect to QuantumGate over **RTSPS (TLS 1.3)** with a password, and QuantumGate fetches each camera
 **once**, however many people are watching.
 
+## How it compares
+
+QuantumGate doesn't invent a new protocol. It's standard RTSP over standard TLS 1.3 with the standard hybrid
+post-quantum group. What it adds is **strictness and simplicity for CCTV**:
+
+| | QuantumGate | General media servers (MediaMTX, go2rtc, …) | Vendor P2P clouds | VPN |
+|---|---|---|---|---|
+| Post-quantum key exchange | **Required by default** (refuses classical-only clients) | Often negotiated *if* both sides support it; not enforced | Unknown / vendor-specific | Depends on the VPN |
+| Setup | One program, web panel, UPnP | Config files, many options | App account | Client on every viewer |
+| Video stays off third-party servers | ✅ | ✅ | ❌ | ✅ |
+| Viewer needs only a link + password | ✅ | ✅ | ❌ (vendor app) | ❌ |
+| Browser viewing, recording, transcoding | ❌ (roadmap) | ✅ | ✅ | n/a |
+
+If you need a full-featured media server, use MediaMTX or go2rtc; they are mature and excellent.
+QuantumGate is for the narrower job of **publishing existing cameras as safely and simply as possible**.
+
 ## Features
 
 | | |
