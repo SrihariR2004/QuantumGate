@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>QuantumGate</title>
+<link rel="icon" href="/favicon.ico">
+<style>
+:root {
+  --bg: #0b0d17; --bg2: #11142a; --card: rgba(255,255,255,.045); --card-solid: #151935; --line: rgba(255,255,255,.09);
+  --text: #eef0ff; --muted: #9aa0c3; --faint: #6b7199;
+  --brand1: #7c5cff; --brand2: #22d3ee; --ok: #34d399; --warn: #fbbf24; --bad: #f87171;
+  --radius: 16px; --mono: ui-monospace, "Cascadia Code", "JetBrains Mono", Consolas, monospace;
+  --shadow: 0 10px 40px rgba(0,0,0,.35);
+}
+@media (prefers-color-scheme: light) {
+  :root { --bg: #f4f5fb; --bg2: #eceefe; --card: rgba(255,255,255,.85); --card-solid: #fff; --line: rgba(20,24,60,.10);
+          --text: #141838; --muted: #5b6087; --faint: #8a8fb3; --shadow: 0 10px 30px rgba(30,40,120,.08); }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; }
+body {
+  font: 15px/1.5 Inter, system-ui, "Segoe UI", sans-serif; color: var(--text); min-height: 100vh;
+  background:
+    radial-gradient(900px 500px at 85% -10%, color-mix(in srgb, var(--brand1) 28%, transparent), transparent 60%),
+    radial-gradient(700px 400px at -10% 10%, color-mix(in srgb, var(--brand2) 18%, transparent), transparent 60%),
+    linear-gradient(var(--bg), var(--bg2));
+  background-attachment: fixed;
+}
+main { max-width: 1080px; margin: 0 auto; padding: 22px 20px 60px; }
+a { color: var(--brand2); }
+
+/* top bar */
+.top { display: flex; align-items: center; gap: 14px; margin-bottom: 22px; }
+.brand { display: flex; align-items: center; gap: 12px; flex: 1; }
+.brand svg { width: 38px; height: 38px; filter: drop-shadow(0 4px 14px color-mix(in srgb, var(--brand1) 55%, transparent)); }
+.brand b { font-size: 20px; letter-spacing: .2px; }
+.brand span { display: block; font-size: 12.5px; color: var(--muted); margin-top: -2px; }
+.ver { font-size: 12px; color: var(--faint); border: 1px solid var(--line); padding: 3px 9px; border-radius: 999px; }
+
+/* hero */
+.hero { position: relative; overflow: hidden; border-radius: 22px; padding: 26px; border: 1px solid var(--line);
+        background: linear-gradient(135deg, color-mix(in srgb, var(--brand1) 22%, var(--card-solid)), color-mix(in srgb, var(--brand2) 10%, var(--card-solid)));
+        box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: center; }
+.hero h1 { margin: 0 0 6px; font-size: 26px; display: flex; align-items: center; gap: 12px; }
+.hero p { margin: 0; color: var(--muted); max-width: 560px; }
+.orb { width: 14px; height: 14px; border-radius: 50%; background: var(--faint); flex: none; }
+.orb.live { background: var(--ok); box-shadow: 0 0 0 0 color-mix(in srgb, var(--ok) 60%, transparent); animation: pulse 2s infinite; }
+.orb.busy { background: var(--warn); animation: pulse 1s infinite; }
+@keyframes pulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, currentColor 0%, rgba(52,211,153,.55)); } 70% { box-shadow: 0 0 0 12px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; padding: 5px 11px; border-radius: 999px;
+        background: color-mix(in srgb, var(--card-solid) 70%, transparent); border: 1px solid var(--line); }
+.chip.pq { color: #c4b5fd; border-color: color-mix(in srgb, var(--brand1) 55%, transparent); }
+.chip.ok { color: var(--ok); } .chip.warn { color: var(--warn); }
+@media (prefers-color-scheme: light) { .chip.pq { color: #6d28d9; } }
+
+/* buttons */
+button { font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+         padding: 8px 14px; cursor: pointer; transition: transform .08s, border-color .15s, background .15s; }
+button:hover { border-color: color-mix(in srgb, var(--brand2) 60%, transparent); }
+button:active { transform: translateY(1px); }
+button:disabled { opacity: .5; cursor: default; }
+.btn-go { font-size: 16px; font-weight: 700; padding: 14px 28px; border: 0; border-radius: 14px; color: #fff; min-width: 190px;
+          background: linear-gradient(135deg, var(--brand1), var(--brand2)); box-shadow: 0 8px 28px color-mix(in srgb, var(--brand1) 45%, transparent); }
+.btn-go.stop { background: linear-gradient(135deg, #ef4444, #f97316); box-shadow: 0 8px 28px rgba(239,68,68,.35); }
+.btn-sm { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
+.btn-danger { color: var(--bad); }
+.btn-primary { background: linear-gradient(135deg, var(--brand1), var(--brand2)); color: #fff; border: 0; font-weight: 600; }
+
+/* stats */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin: 18px 0; }
+@media (max-width: 760px) { .stats { grid-template-columns: repeat(2, 1fr); } .hero { grid-template-columns: 1fr; } }
+.stat { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; backdrop-filter: blur(8px); }
+.stat small { color: var(--muted); font-size: 12.5px; text-transform: uppercase; letter-spacing: .6px; }
+.stat b { display: block; font-size: 26px; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.stat b.ip { font-size: 18px; font-family: var(--mono); margin-top: 9px; }
+
+/* tabs */
+.tabs { display: flex; gap: 6px; margin: 22px 0 14px; border-bottom: 1px solid var(--line); }
+.tab { background: none; border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 10px 14px; color: var(--muted); font-weight: 600; }
+.tab.on { color: var(--text); border-bottom-color: var(--brand2); }
+.tab .n { font-size: 12px; background: var(--card); border: 1px solid var(--line); padding: 0 7px; border-radius: 999px; margin-left: 6px; }
+.pane { display: none; } .pane.on { display: block; }
+
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; margin-bottom: 16px; backdrop-filter: blur(8px); }
+.card h3 { margin: 0 0 4px; font-size: 16px; }
+.card .sub { color: var(--muted); font-size: 13.5px; margin: 0 0 14px; }
+
+/* cameras */
+.cams { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin-bottom: 16px; }
+.cam { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; display: flex; flex-direction: column; gap: 10px; backdrop-filter: blur(8px); }
+.cam-head { display: flex; align-items: center; gap: 10px; }
+.cam-icon { width: 38px; height: 38px; border-radius: 11px; display: grid; place-items: center; flex: none;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--brand1) 35%, transparent), color-mix(in srgb, var(--brand2) 25%, transparent)); }
+.cam-title { flex: 1; min-width: 0; }
+.cam-title b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam-title small { color: var(--faint); font-family: var(--mono); font-size: 12px; }
+.state { font-size: 12px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+.state i { width: 8px; height: 8px; border-radius: 50%; background: var(--faint); }
+.state.live { color: var(--ok); } .state.live i { background: var(--ok); }
+.link { display: flex; align-items: center; gap: 8px; background: color-mix(in srgb, var(--bg) 55%, transparent); border: 1px solid var(--line); border-radius: 10px; padding: 6px 6px 6px 10px; }
+.link .lbl { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); width: 54px; flex: none; }
+.link .lbl.sec { color: #c4b5fd; } @media (prefers-color-scheme: light) { .link .lbl.sec { color: #6d28d9; } }
+.link code { flex: 1; font-family: var(--mono); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src { font-family: var(--mono); font-size: 11.5px; color: var(--faint); word-break: break-all; }
+.cam-foot { display: flex; justify-content: space-between; align-items: center; }
+.empty { text-align: center; padding: 40px 20px; color: var(--muted); border: 1px dashed var(--line); border-radius: var(--radius); margin-bottom: 16px; }
+.empty svg { width: 46px; height: 46px; opacity: .6; }
+
+/* forms */
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+input[type=text], input[type=number], textarea {
+  font: inherit; color: var(--text); background: color-mix(in srgb, var(--bg) 60%, transparent); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; }
+input:focus, textarea:focus { outline: 2px solid color-mix(in srgb, var(--brand2) 70%, transparent); outline-offset: -1px; }
+.mono { font-family: var(--mono); font-size: 13px; }
+.grow { flex: 1; min-width: 240px; }
+textarea { width: 100%; min-height: 130px; resize: vertical; }
+details summary { cursor: pointer; color: var(--muted); font-weight: 600; margin-top: 14px; }
+
+/* access */
+.cred { display: grid; grid-template-columns: auto 1fr auto; gap: 10px 16px; align-items: center; }
+.cred code { font-family: var(--mono); font-size: 15px; background: color-mix(in srgb, var(--bg) 60%, transparent); border: 1px solid var(--line); padding: 8px 12px; border-radius: 10px; }
+
+/* settings */
+.opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 760px) { .opts { grid-template-columns: 1fr; } }
+.opt { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: color-mix(in srgb, var(--bg) 35%, transparent); }
+.opt label.sw { display: flex; align-items: center; gap: 12px; font-weight: 600; cursor: pointer; }
+.opt p { margin: 6px 0 0 52px; color: var(--muted); font-size: 13px; }
+.opt .port { margin: 10px 0 0 52px; display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+.opt input[type=number] { width: 110px; padding: 6px 10px; }
+.switch { position: relative; width: 40px; height: 22px; flex: none; }
+.switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+.switch span { position: absolute; inset: 0; background: var(--faint); border-radius: 999px; transition: .2s; }
+.switch span::before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+.switch input:checked + span { background: linear-gradient(135deg, var(--brand1), var(--brand2)); }
+.switch input:checked + span::before { transform: translateX(18px); }
+.switch input:focus-visible + span { outline: 2px solid var(--brand2); outline-offset: 2px; }
+
+/* alerts, log, toast */
+.alert { border-radius: 12px; padding: 12px 16px; margin: 16px 0 0; border: 1px solid; display: flex; gap: 10px; align-items: flex-start; }
+.alert.error { color: var(--bad); background: color-mix(in srgb, var(--bad) 10%, transparent); }
+.alert.warn { color: var(--warn); background: color-mix(in srgb, var(--warn) 10%, transparent); }
+pre.log { font-family: var(--mono); font-size: 12px; background: color-mix(in srgb, var(--bg) 70%, transparent); border: 1px solid var(--line);
+          border-radius: 12px; padding: 14px; height: 380px; overflow: auto; margin: 0; white-space: pre-wrap; word-break: break-all; color: var(--muted); }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translate(-50%, 20px); background: var(--card-solid); color: var(--text);
+         border: 1px solid var(--line); box-shadow: var(--shadow); padding: 10px 18px; border-radius: 12px; opacity: 0; transition: .2s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+footer { margin-top: 28px; display: flex; justify-content: space-between; align-items: center; color: var(--faint); font-size: 13px; gap: 12px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div class="brand">
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c5cff"/><stop offset="1" stop-color="#22d3ee"/></linearGradient></defs>
+        <path d="M32 3 56 12v18c0 15-10 26-24 31C18 56 8 45 8 30V12z" fill="url(#g)"/>
+        <circle cx="32" cy="29" r="11" fill="none" stroke="#fff" stroke-width="4.5"/>
+        <path d="M38 35l8 8" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
+      </svg>
+      <div><b>QuantumGate</b><span>Post-quantum secure camera sharing</span></div>
+    </div>
+    <span class="ver" id="version"></span>
+  </div>
+
+  <section class="hero">
+    <div>
+      <h1><span class="orb" id="orb"></span><span id="heroTitle">Offline</span></h1>
+      <p id="heroText">Add your cameras, then start sharing. Viewers get one secure link per camera.</p>
+      <div class="chips" id="chips"></div>
+    </div>
+    <button class="btn-go" id="toggle">Start sharing</button>
+  </section>
+
+  <div class="alert error" id="error" hidden></div>
+  <div class="alert warn" id="rtspWarn" hidden>⚠ Plain RTSP is on, so video on that port is not encrypted. Prefer the RTSPS link.</div>
+
+  <div class="stats">
+    <div class="stat"><small>Cameras live</small><b id="sLive">0 / 0</b></div>
+    <div class="stat"><small>Watching now</small><b id="sViewers">0</b></div>
+    <div class="stat"><small>Upload</small><b id="sUpload">0 bit/s</b></div>
+    <div class="stat"><small>Public address</small><b class="ip" id="sIp">–</b></div>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab on" data-pane="cameras">Cameras <span class="n" id="camCount">0</span></button>
+    <button class="tab" data-pane="access">Viewer access</button>
+    <button class="tab" data-pane="settings">Security &amp; settings</button>
+    <button class="tab" data-pane="activity">Activity</button>
+  </nav>
+
+  <!-- cameras -->
+  <section class="pane on" id="pane-cameras">
+    <div class="cams" id="cams"></div>
+    <div class="empty" id="noCams">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>
+      <p>No cameras yet. Paste your camera's RTSP address below to get started.</p>
+    </div>
+    <div class="card">
+      <h3>Add a camera</h3>
+      <p class="sub">The address is in your camera's or NVR's manual, e.g. <span class="mono">rtsp://admin:password@192.168.1.64:554/stream1</span></p>
+      <form class="row" id="addForm">
+        <input type="text" id="camName" placeholder="Name (e.g. Front door)" maxlength="64" style="width:210px" required>
+        <input type="text" id="camUrl" class="mono grow" placeholder="rtsp://user:password@192.168.1.64:554/stream1" required>
+        <button type="submit" class="btn-primary">Add camera</button>
+      </form>
+      <details>
+        <summary>Add many cameras at once</summary>
+        <p class="sub" style="margin-top:10px">One per line: <span class="mono">Name, rtsp://…</span> (lines starting with # are ignored)</p>
+        <textarea id="bulk" class="mono" placeholder="Front door, rtsp://admin:pass@192.168.1.64:554/Streaming/Channels/101&#10;Warehouse, rtsp://admin:pass@192.168.1.65:554/stream1"></textarea>
+        <div class="row" style="margin-top:10px"><button id="importBtn" class="btn-primary">Import cameras</button></div>
+      </details>
+    </div>
+  </section>
+
+  <!-- access -->
+  <section class="pane" id="pane-access">
+    <div class="card">
+      <h3>Viewer login</h3>
+      <p class="sub">Everyone who watches needs this login. It's already included in the copied links.</p>
+      <div class="cred">
+        <span class="sub" style="margin:0">Username</span><code id="vUser"></code><span></span>
+        <span class="sub" style="margin:0">Password</span><code id="vPass">••••••••••••</code>
+        <div class="row"><button class="btn-sm" id="showPass">Show</button><button class="btn-sm" id="copyPass">Copy</button></div>
+      </div>
+      <div class="row" style="margin-top:18px">
+        <button class="btn-danger" id="newPass">Generate new password</button>
+        <span class="sub" style="margin:0">Locks out everyone using the old one.</span>
+      </div>
+    </div>
+    <div class="card">
+      <h3>How to watch</h3>
+      <p class="sub" style="margin-bottom:6px"><b>FFmpeg / ffplay</b>: <span class="mono">ffplay -rtsp_transport tcp "rtsps://…"</span></p>
+      <p class="sub" style="margin-bottom:6px"><b>VLC</b>: Media → Open Network Stream → paste the link.</p>
+      <p class="sub" style="margin:0"><b>NVR / VMS</b>: add an RTSP camera with the link (TCP transport).</p>
+    </div>
+  </section>
+
+  <!-- settings -->
+  <section class="pane" id="pane-settings">
+    <form id="settingsForm">
+      <div class="opts">
+        <div class="opt">
+          <label class="sw"><span class="switch"><input type="checkbox" name="rtsps"><span></span></span>RTSPS: encrypted streaming</label>
+          <p>TLS 1.3 with hybrid post-quantum key exchange.</p>
+          <div class="port">Port <input type="number" name="rtsps_port" min="1" max="65535"></div>
+        </div>
+        <div class="opt">
+          <label class="sw"><span class="switch"><input type="checkbox" name="pq_only"><span></span></span>Post-quantum only</label>
+          <p>Accept only <b id="pqGroup">X25519MLKEM768</b> (ML-KEM-768, NIST FIPS 203). Players without it can't connect.</p>
+        </div>
+        <div class="opt">
+          <label class="sw"><span class="switch"><input type="checkbox" name="rtsp"><span></span></span>Plain RTSP (not encrypted)</label>
+          <p>Only for old players and NVRs without RTSPS. The password stays protected (digest auth); the video doesn't.</p>
+          <div class="port">Port <input type="number" name="rtsp_port" min="1" max="65535"></div>
+        </div>
+        <div class="opt">
+          <label class="sw"><span class="switch"><input type="checkbox" name="upnp"><span></span></span>Open router ports automatically</label>
+          <p>Uses UPnP. Otherwise forward the ports on your router yourself.</p>
+        </div>
+        <div class="opt">
+          <label class="sw"><span class="switch"><input type="checkbox" name="on_demand"><span></span></span>On-demand cameras</label>
+          <p>Connect to a camera only while someone watches. Ideal for many cameras.</p>
+        </div>
+        <div class="opt">
+          <label class="sw"><span class="switch"><input type="checkbox" name="autostart"><span></span></span>Start sharing on launch</label>
+          <p>Useful when QuantumGate runs as a service.</p>
+        </div>
+        <div class="opt">
+          <label class="sw" style="font-weight:600">Max viewers per camera</label>
+          <div class="port" style="margin-left:0">Limit <input type="number" name="max_viewers" min="0" max="100000"> <span>0 = unlimited</span></div>
+        </div>
+        <div class="opt">
+          <label class="sw" style="font-weight:600">Viewer username</label>
+          <div class="port" style="margin-left:0"><input type="text" name="viewer_user" maxlength="32" style="width:200px"></div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:16px"><button type="submit" class="btn-primary">Save settings</button><span class="sub" style="margin:0" id="saveNote"></span></div>
+    </form>
+  </section>
+
+  <!-- activity -->
+  <section class="pane" id="pane-activity">
+    <pre class="log" id="log"></pre>
+  </section>
+
+  <footer>
+    <span>Control panel is reachable only from this computer · <a href="/metrics" target="_blank">Prometheus metrics</a></span>
+    <button class="btn-sm btn-danger" id="quit">Quit QuantumGate</button>
+  </footer>
+</main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const TOKEN = "__TOKEN__";
+const $ = id => document.getElementById(id);
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+let state = null, lastLog = 0, showPass = false, camsKey = "", settingsLoaded = false;
+
+async function api(path, body) {
+  const r = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json", "X-Token": TOKEN }, body: JSON.stringify(body || {}) });
+  const j = await r.json().catch(() => ({ ok: false, error: "Request failed (" + r.status + ")" }));
+  if (!j.ok) throw new Error(j.error || "Request failed");
+  return j.result;
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 1700); }
+async function act(fn, ok) {
+  try { const r = await fn(); if (ok) toast(typeof ok === "function" ? ok(r) : ok); await refresh(); }
+  catch (e) { showError(e.message); }
+}
+function showError(msg) { const e = $("error"); e.textContent = msg ? "✕ " + msg : ""; e.hidden = !msg; }
+function copy(text, what) { navigator.clipboard.writeText(text).then(() => toast(what + " copied")); }
+const hidePw = (url, pw) => showPass ? url : url.split(":" + pw + "@").join(":•••••@");
+function fmtBps(b) { const u = ["bit/s", "kbit/s", "Mbit/s", "Gbit/s"]; let i = 0; while (b >= 1000 && i < 3) { b /= 1000; i++; } return (i ? b.toFixed(1) : Math.round(b)) + " " + u[i]; }
+
+const camSvg = () => { const s = document.createElementNS("http://www.w3.org/2000/svg", "svg"); s.setAttribute("viewBox", "0 0 24 24"); s.setAttribute("width", "20"); s.setAttribute("height", "20");
+  s.innerHTML = '<g fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></g>'; return s; };
+
+function renderCams() {
+  const s = state, key = JSON.stringify([s.cameras, showPass, s.viewer_pass, s.running]);
+  if (key === camsKey) return; camsKey = key;
+  const box = $("cams"); box.replaceChildren();
+  s.cameras.forEach((c, i) => {
+    const st = el("span", { className: "state" + (c.live ? " live" : "") }, el("i"), c.live ? "Live" : s.running ? "Standby" : "Offline");
+    const links = c.links.map(l => el("div", { className: "link" },
+      el("span", { className: "lbl" + (l.label.startsWith("RTSPS") ? " sec" : ""), textContent: l.label.startsWith("RTSPS") ? "RTSPS" : "RTSP" }),
+      el("code", { textContent: hidePw(l.url, s.viewer_pass), title: l.label }),
+      el("button", { className: "btn-sm", textContent: "Copy", onclick: () => copy(l.url, "Link") })));
+    const remove = el("button", { className: "btn-sm btn-danger", textContent: "Remove", onclick: () => {
+      if (confirm('Remove camera "' + c.name + '"?')) act(() => api("/api/cameras/remove", { index: i }), "Camera removed"); } });
+    box.append(el("article", { className: "cam" },
+      el("div", { className: "cam-head" }, el("div", { className: "cam-icon" }, camSvg()),
+        el("div", { className: "cam-title" }, el("b", { textContent: c.name }), el("small", { textContent: "/" + c.path })), st),
+      ...links,
+      el("div", { className: "cam-foot" }, el("span", { className: "src", textContent: "from " + c.source }),
+        el("span", { className: "state", textContent: c.viewers ? "👁 " + c.viewers : "" })),
+      el("div", { className: "row", style: "justify-content:flex-end" }, remove)));
+  });
+  $("noCams").hidden = s.cameras.length > 0;
+  $("camCount").textContent = s.cameras.length;
+}
+
+function renderChips() {
+  const s = state.settings, chips = [];
+  if (s.rtsps) chips.push(["pq", "🛡 " + (s.pq_only ? "Post-quantum only" : "Post-quantum preferred")], ["pq", "TLS 1.3"], ["pq", state.pq_group]);
+  chips.push(["ok", "🔑 Digest auth"]);
+  if (s.on_demand) chips.push(["", "⚡ On-demand"]);
+  if (s.rtsp) chips.push(["warn", "Plain RTSP on"]);
+  $("chips").replaceChildren(...chips.map(([c, t]) => el("span", { className: "chip " + c, textContent: t })));
+}
+
+function fillSettings() {
+  const f = $("settingsForm");
+  for (const [k, v] of Object.entries(state.settings)) { const i = f.elements[k]; if (!i) continue; if (i.type === "checkbox") i.checked = !!v; else i.value = v; }
+  settingsLoaded = true;
+}
+
+function render() {
+  const s = state;
+  $("orb").className = "orb" + (s.busy ? " busy" : s.running ? " live" : "");
+  $("heroTitle").textContent = s.busy ? (s.status || "Working…") : s.running ? "Sharing is live" : "Offline";
+  $("heroText").textContent = s.running
+    ? "Cameras are reachable on " + (s.public_ip || "your public IP") + (s.forwarded.length ? " · router ports " + s.forwarded.join(", ") + " open" : "") + "."
+    : "Add your cameras, then start sharing. Viewers get one secure link per camera.";
+  const t = $("toggle"); t.textContent = s.running ? "Stop sharing" : "Start sharing"; t.disabled = s.busy; t.classList.toggle("stop", s.running);
+  showError(s.error);
+  $("rtspWarn").hidden = !s.settings.rtsp;
+  const st = s.stats || { live: 0, cameras: s.cameras.length, viewers: 0, upload_bps: 0 };
+  $("sLive").textContent = st.live + " / " + s.cameras.length;
+  $("sViewers").textContent = st.viewers;
+  $("sUpload").textContent = fmtBps(st.upload_bps);
+  $("sIp").textContent = s.public_ip || "unknown";
+  $("vUser").textContent = s.settings.viewer_user;
+  $("vPass").textContent = showPass ? s.viewer_pass : "••••••••••••";
+  $("showPass").textContent = showPass ? "Hide" : "Show";
+  $("pqGroup").textContent = s.pq_group;
+  $("version").textContent = "v" + s.version;
+  renderChips(); renderCams();
+  if (!settingsLoaded) fillSettings();
+  if (s.log.length) {
+    const box = $("log"), atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 4;
+    for (const l of s.log) box.append(new Date().toLocaleTimeString() + "  " + l.text + "\n");
+    lastLog = s.log[s.log.length - 1].id;
+    while (box.childNodes.length > 1500) box.firstChild.remove();
+    if (atEnd) box.scrollTop = box.scrollHeight;
+  }
+}
+
+async function refresh() {
+  try { state = await (await fetch("/api/state?after=" + lastLog, { cache: "no-store" })).json(); render(); }
+  catch { $("heroTitle").textContent = "QuantumGate is not running"; $("orb").className = "orb"; }
+}
+
+document.querySelectorAll(".tab").forEach(b => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pane").forEach(p => p.classList.toggle("on", p.id === "pane-" + b.dataset.pane));
+});
+$("toggle").onclick = () => act(() => api(state.running ? "/api/stop" : "/api/start"));
+$("addForm").onsubmit = e => { e.preventDefault(); act(async () => {
+  await api("/api/cameras/add", { name: $("camName").value.trim(), url: $("camUrl").value.trim() }); $("camName").value = ""; $("camUrl").value = ""; }, "Camera added"); };
+$("importBtn").onclick = () => act(async () => { const n = await api("/api/cameras/import", { text: $("bulk").value }); $("bulk").value = ""; return n; }, n => n + " camera(s) added");
+$("showPass").onclick = () => { showPass = !showPass; camsKey = ""; render(); };
+$("copyPass").onclick = () => copy(state.viewer_pass, "Password");
+$("newPass").onclick = () => { if (confirm("Generate a new password? Everyone will need the new one.")) act(() => api("/api/password/new"), "New password set"); };
+$("settingsForm").onsubmit = e => { e.preventDefault(); const data = {};
+  for (const i of e.target.elements) { if (!i.name) continue; data[i.name] = i.type === "checkbox" ? i.checked : i.type === "number" ? Number(i.value) : i.value.trim(); }
+  act(async () => { await api("/api/settings", data); settingsLoaded = false; }, state.running ? "Saved · restarting" : "Settings saved"); };
+$("quit").onclick = () => { if (confirm("Stop sharing and quit QuantumGate?")) api("/api/quit").then(() => {
+  document.body.innerHTML = '<main style="text-align:center;padding-top:20vh"><h1>QuantumGate has stopped</h1><p>You can close this tab.</p></main>'; }); };
+
+const startTab = document.querySelector('.tab[data-pane="' + location.hash.slice(1) + '"]');
+if (startTab) startTab.click();
+refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>

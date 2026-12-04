@@ -1,0 +1,40 @@
+[package]
+name = "quantumgate"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Share RTSP cameras on your public IP with post-quantum (ML-KEM) encryption, from a simple web panel."
+license = "Apache-2.0"
+repository = "https://github.com/SrihariR2004/QuantumGate"
+readme = "README.md"
+keywords = ["rtsp", "post-quantum", "ip-camera", "ml-kem", "streaming"]
+categories = ["multimedia::video", "network-programming", "cryptography"]
+
+[dependencies]
+axum = "0.8.9"
+base64 = "0.23.1"
+bytes = "1.12.2"
+clap = { version = "4.6.10", features = ["derive"] }
+dirs = "7.0.0"
+hex = "0.4.3"
+igd-next = { version = "0.18.0", features = ["aio_tokio"] }
+md-5 = "0.11.0"
+open = "5.4.5"
+rcgen = "0.14.10"
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls"] }
+ring = "0.17.14"
+rustls = { version = "0.23.48", default-features = false, features = ["aws_lc_rs", "prefer-post-quantum", "std", "logging"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+socket2 = "0.6.5"
+tokio = { version = "1.54.1", features = ["rt-multi-thread", "macros", "io-util", "sync", "time", "signal", "net"] }
+tokio-rustls = { version = "0.26.6", default-features = false, features = ["aws_lc_rs"] }
+
+[target.'cfg(windows)'.build-dependencies]
+winresource = "0.1"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

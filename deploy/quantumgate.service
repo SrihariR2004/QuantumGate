@@ -1,0 +1,37 @@
+# /etc/systemd/system/quantumgate.service
+#   sudo useradd --system --home /var/lib/quantumgate quantumgate
+#   sudo install -m 755 quantumgate /usr/local/bin/
+#   sudo systemctl enable --now quantumgate
+# Control panel: ssh -L 8080:127.0.0.1:8080 user@server  → http://127.0.0.1:8080
+
+[Unit]
+Description=QuantumGate - post-quantum secure CCTV sharing
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=quantumgate
+Environment=QUANTUMGATE_HOME=/var/lib/quantumgate
+StateDirectory=quantumgate
+ExecStart=/usr/local/bin/quantumgate --no-browser --start
+Restart=on-failure
+RestartSec=5
+
+# hardening
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=true
+MemoryDenyWriteExecute=true
+CapabilityBoundingSet=
+# allow ports below 1024 if you configure them:
+# AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target
