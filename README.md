@@ -2,9 +2,11 @@
 
 <img src="docs/logo.png" width="96" alt="QuantumGate logo">
 
-# QuantumGate
+# QuantumGate: secure RTSP relay to share CCTV and IP cameras over the internet
 
 **Put your CCTV cameras on the internet, securely, with post-quantum encryption.**
+
+*Self-hosted RTSP proxy · RTSP to RTSPS · remote camera viewing without a cloud or VPN · Hikvision, Dahua, Reolink, Axis, any ONVIF/RTSP camera or NVR*
 
 QuantumGate takes the RTSP streams of IP cameras and NVRs on your private network and publishes them
 on your public IP as encrypted **RTSPS** links protected with **ML-KEM (post-quantum) TLS 1.3** and a password.
@@ -143,6 +145,44 @@ Known limitations, so the claims stay honest:
 * Camera sources must be `rtsp://` (cameras are on the LAN); RTSPS camera sources are planned.
 
 Report vulnerabilities privately, as described in [SECURITY.md](SECURITY.md).
+
+## FAQ
+
+### How do I view my IP camera or CCTV from outside my home network?
+Run QuantumGate on any PC or server on the same network as the camera, add the camera's RTSP URL and press
+**Start sharing**. QuantumGate opens the port on your router (UPnP) and gives you an `rtsps://` link that works
+from anywhere, in VLC, FFmpeg or any NVR/VMS.
+
+### Is it safe to port-forward my camera's RTSP port 554?
+No. Forwarding port 554 exposes the camera's firmware and sends video and passwords in cleartext. With QuantumGate only
+QuantumGate is exposed: the stream is encrypted (TLS 1.3), the password uses Digest authentication, repeated
+wrong guesses are banned, and the camera itself stays private.
+
+### Can I share an RTSP stream without a cloud service or VPN?
+Yes. QuantumGate runs on your own hardware and viewers connect directly to it. No video goes through a third-party
+server and viewers don't install anything except a normal media player.
+
+### How do I convert RTSP to RTSPS (RTSP over TLS)?
+Add the `rtsp://` camera URL in QuantumGate. It serves the same stream as `rtsps://…:8322/<name>` with TLS 1.3,
+without re-encoding.
+
+### What is post-quantum encryption and why use it for CCTV?
+Attackers can record encrypted traffic today and decrypt it later once large quantum computers exist ("harvest now,
+decrypt later"). QuantumGate uses the hybrid X25519MLKEM768 key exchange, which combines classic X25519 with
+ML-KEM-768 (NIST FIPS 203), so recorded footage stays confidential even against that threat.
+
+### Which cameras work?
+QuantumGate is built for any camera or NVR that offers a standard RTSP stream (Hikvision, Dahua, Reolink, Axis, Uniview,
+TP-Link Tapo, Amcrest, ONVIF cameras…). Video and audio tracks (H.264, H.265, MJPEG, AAC…) are passed through unchanged.
+This is an early release: please [report](CONTRIBUTING.md#reporting-camera-compatibility) which cameras you've tested,
+so a compatibility list can be built.
+
+### Do many viewers overload the camera?
+No. QuantumGate connects to each camera once and copies the packets to every viewer, so 1 or 100 viewers cost the
+camera the same.
+
+### Does it work on Windows, Linux, macOS and Raspberry Pi?
+Yes. It's a single binary for Windows, Linux and macOS; it builds for ARM (Raspberry Pi) with `cargo build --release`.
 
 ## Command line
 

@@ -1,13 +1,13 @@
-[package]
+﻿[package]
 name = "quantumgate"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.88"
-description = "Share RTSP cameras on your public IP with post-quantum (ML-KEM) encryption, from a simple web panel."
+description = "Self-hosted RTSP relay to share CCTV and IP cameras over the internet as RTSPS with post-quantum (ML-KEM) TLS 1.3 and a web panel."
 license = "Apache-2.0"
 repository = "https://github.com/SrihariR2004/QuantumGate"
 readme = "README.md"
-keywords = ["rtsp", "post-quantum", "ip-camera", "ml-kem", "streaming"]
+keywords = ["rtsp", "cctv", "ip-camera", "post-quantum", "rtsps"]
 categories = ["multimedia::video", "network-programming", "cryptography"]
 
 [dependencies]
